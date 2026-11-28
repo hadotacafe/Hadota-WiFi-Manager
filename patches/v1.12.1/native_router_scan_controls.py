@@ -1,77 +1,65 @@
 from pathlib import Path
+import re
 
 root = Path("source/Hadota-WiFi-Manager-Android")
 router = root / "app/src/main/java/com/hadota/wifimanager/RouterActivity.java"
 s = router.read_text(encoding="utf-8")
 
-for imp in [
-    "import android.widget.FrameLayout;",
-    "import android.widget.LinearLayout;",
-    "import android.widget.Button;",
-    "import android.view.Gravity;",
-    "import android.view.View;",
-]:
-    if imp not in s:
-        s = s.replace("import android.view.ViewGroup;", "import android.view.ViewGroup;\n" + imp, 1)
+if "nativeRouterControls" not in s:
+    anchor = "        setContentView(router);"
+    if anchor not in s:
+        raise SystemExit("RouterActivity content view anchor missing; cannot safely add native controls")
+    native = """        // Native controls remain visible independently of router page HTML.
+        android.widget.FrameLayout nativeRouterControls = new android.widget.FrameLayout(this);
+        nativeRouterControls.setBackgroundColor(android.graphics.Color.WHITE);
+        nativeRouterControls.addView(router, new android.widget.FrameLayout.LayoutParams(
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT));
 
-old = """        setContentView(router);
-        router.loadUrl("https://" + gateway + "/");"""
-new = """        // Native controls stay visible even when the router firmware replaces its page DOM.
-        FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.WHITE);
-        root.addView(router, new FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        android.widget.LinearLayout nativeToolbar = new android.widget.LinearLayout(this);
+        nativeToolbar.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        nativeToolbar.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        nativeToolbar.setPadding(6, 6, 6, 6);
+        nativeToolbar.setBackgroundColor(android.graphics.Color.argb(235, 11, 16, 23));
 
-        LinearLayout controls = new LinearLayout(this);
-        controls.setOrientation(LinearLayout.HORIZONTAL);
-        controls.setGravity(Gravity.CENTER_VERTICAL);
-        controls.setPadding(8, 8, 8, 8);
-        controls.setBackgroundColor(Color.argb(220, 11, 16, 23));
-
-        Button scanButton = new Button(this);
-        scanButton.setText("فحص بيانات الراوتر");
-        scanButton.setTextSize(14);
-        scanButton.setAllCaps(false);
-        scanButton.setOnClickListener(v -> {
-            scanButton.setEnabled(false);
-            scanButton.setText("جارٍ الفحص...");
+        android.widget.Button nativeScan = new android.widget.Button(this);
+        nativeScan.setText("فحص بيانات الراوتر");
+        nativeScan.setAllCaps(false);
+        nativeScan.setTextSize(13);
+        nativeScan.setOnClickListener(v -> {
+            nativeScan.setEnabled(false);
+            nativeScan.setText("جارٍ الفحص...");
             new RouterBridge().scanAll();
-            scanButton.postDelayed(() -> {
+            nativeScan.postDelayed(() -> {
                 if (!isFinishing()) {
-                    scanButton.setEnabled(true);
-                    scanButton.setText("فحص بيانات الراوتر");
+                    nativeScan.setEnabled(true);
+                    nativeScan.setText("فحص بيانات الراوتر");
                 }
             }, 18000);
         });
 
-        Button backButton = new Button(this);
-        backButton.setText("رجوع للتطبيق");
-        backButton.setTextSize(14);
-        backButton.setAllCaps(false);
-        backButton.setOnClickListener(v -> {
+        android.widget.Button nativeBack = new android.widget.Button(this);
+        nativeBack.setText("رجوع للتطبيق");
+        nativeBack.setAllCaps(false);
+        nativeBack.setTextSize(13);
+        nativeBack.setOnClickListener(v -> {
             setResult(RESULT_CANCELED);
             finish();
         });
 
-        LinearLayout.LayoutParams controlParams = new LinearLayout.LayoutParams(
-            0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        controls.addView(scanButton, controlParams);
-        controls.addView(backButton, controlParams);
+        android.widget.LinearLayout.LayoutParams nativeParams =
+            new android.widget.LinearLayout.LayoutParams(0,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        nativeToolbar.addView(nativeScan, nativeParams);
+        nativeToolbar.addView(nativeBack, nativeParams);
+        nativeRouterControls.addView(nativeToolbar, new android.widget.FrameLayout.LayoutParams(
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+            android.view.Gravity.TOP | android.view.Gravity.CENTER_HORIZONTAL));
+        setContentView(nativeRouterControls);"""
+    s = s.replace(anchor, native, 1)
+    router.write_text(s, encoding="utf-8")
 
-        FrameLayout.LayoutParams overlayParams = new FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-            Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-        root.addView(controls, overlayParams);
-        setContentView(root);
-        router.loadUrl("https://" + gateway + "/");"""
-if old not in s:
-    raise SystemExit("setContentView insertion anchor not found")
-s = s.replace(old, new, 1)
-router.write_text(s, encoding="utf-8")
-print("Native scan and return controls added above the router WebView.")
-
-# Bump Android package version for this tested build.
-import re
 gradle = root / "app/build.gradle"
 g = gradle.read_text(encoding="utf-8")
 g, code_count = re.subn(r"versionCode\s+\d+", "versionCode 70", g, count=1)
@@ -79,3 +67,4 @@ g, name_count = re.subn(r"versionName\s+'[^']+'", "versionName '1.12.1'", g, cou
 if code_count != 1 or name_count != 1:
     raise SystemExit("Could not update Android version metadata")
 gradle.write_text(g, encoding="utf-8")
+print("v1.12.1 native toolbar patch applied")
