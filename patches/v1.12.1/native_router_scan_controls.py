@@ -43,8 +43,9 @@ if "nativeRouterControls" not in s:
         nativeBack.setAllCaps(false);
         nativeBack.setTextSize(13);
         nativeBack.setOnClickListener(v -> {
-            setResult(RESULT_CANCELED);
-            finish();
+            nativeBack.setEnabled(false);
+            nativeBack.setText("جارٍ قراءة الأجهزة...");
+            new RouterBridge().capture();
         });
 
         android.widget.LinearLayout.LayoutParams nativeParams =
