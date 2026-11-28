@@ -53,8 +53,8 @@ on:
       - 'patches/v1.9.31/remove_employee_device_cap.py'
       - 'patches/v1.9.32/instant_router_exit_and_scan_feedback.py'
       - 'patches/v1.10.0/complete_router_inventory.py'
-      - 'patches/v1.12.1/enable_diagnostics.py'
-      - 'patches/v1.12.1/validate_build.py'
+      - 'patches/v1.11.0/enable_diagnostics.py'
+      - 'patches/v1.11.0/validate_build.py'
       - 'patches/v1.12.1/native_router_scan_controls.py'
 permissions:
   contents: read
@@ -123,8 +123,8 @@ jobs:
           python3 patches/v1.9.31/remove_employee_device_cap.py
           python3 patches/v1.9.32/instant_router_exit_and_scan_feedback.py
           python3 patches/v1.10.0/complete_router_inventory.py
-          python3 patches/v1.12.1/enable_diagnostics.py
-          python3 patches/v1.12.1/validate_build.py
+          python3 patches/v1.11.0/enable_diagnostics.py
+          python3 patches/v1.11.0/validate_build.py
           python3 patches/v1.12.1/native_router_scan_controls.py
           test -f source/Hadota-WiFi-Manager-Android/settings.gradle
       - name: Upload patch failure diagnostics
