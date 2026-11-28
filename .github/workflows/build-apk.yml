@@ -73,6 +73,7 @@ jobs:
       - name: Extract and patch project
         run: |
           set -euxo pipefail
+          trap 'printf "FAILED_COMMAND=%s\\nEXIT_CODE=%s\\n" "$BASH_COMMAND" "$?" > patch-failure.txt' ERR
           mkdir -p source
           unzip -q Hadota-WiFi-Manager-Development-v1.6.0.zip -d source
           python3 patches/v1.6.1/stabilize_webview.py
@@ -126,6 +127,13 @@ jobs:
           python3 patches/v1.12.1/validate_build.py
           python3 patches/v1.12.1/native_router_scan_controls.py
           test -f source/Hadota-WiFi-Manager-Android/settings.gradle
+      - name: Upload patch failure diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hadota-WiFi-Manager-patch-diagnostics
+          path: patch-failure.txt
+          if-no-files-found: ignore
       - name: Upload complete patched Android project
         uses: actions/upload-artifact@v4
         with:
