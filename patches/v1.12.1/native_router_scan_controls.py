@@ -71,7 +71,7 @@ gradle.write_text(g, encoding="utf-8")
 print("v1.12.1 native toolbar patch applied")
 
 
-// Read the authenticated router page after expanding the firmware's WLAN/LAN client panels.
+# Read the authenticated router page after expanding the firmware's WLAN/LAN client panels.
 router_source = router.read_text(encoding="utf-8")
 if "public void captureLive()" not in router_source:
     marker = "        @JavascriptInterface public void exitToApp() {"
