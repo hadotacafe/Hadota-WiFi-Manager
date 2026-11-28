@@ -72,6 +72,7 @@ jobs:
           gradle-version: '8.7'
       - name: Extract and patch project
         run: |
+          set -euxo pipefail
           mkdir -p source
           unzip -q Hadota-WiFi-Manager-Development-v1.6.0.zip -d source
           python3 patches/v1.6.1/stabilize_webview.py
