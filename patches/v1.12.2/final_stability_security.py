@@ -1,7 +1,7 @@
 from pathlib import Path
 import re
 
-ROOT = Path("source/Hadota-WiFi-Manager")
+ROOT = Path("source/Hadota-WiFi-Manager-Android")
 checks = []
 
 def edit(path, old, new, label):
