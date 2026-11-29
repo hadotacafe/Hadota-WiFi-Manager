@@ -9,8 +9,8 @@ new='''        @JavascriptInterface public void scanAll() {
                 final String js = """
                     (async function(){
                       const pages=[],devices=[],keys=new Set(),errors=[];
-                      const ipRx=/(?:^|\\D)((?:192\\.168|10|172\\.(?:1[6-9]|2[0-9]|3[01]))\\.\\d{1,3}\\.\\d{1,3})(?:$|\\D)/;
-                      const macRx=/\\b([0-9a-f]{2}(?:[:-][0-9a-f]{2}){5})\\b/i;
+                      const ipRx=/(?:^|[^0-9])((?:192[.]168|10|172[.](?:1[6-9]|2[0-9]|3[01]))[.][0-9]{1,3}[.][0-9]{1,3})(?:$|[^0-9])/;
+                      const macRx=/([0-9a-f]{2}(?:[:-][0-9a-f]{2}){5})/i;
                       const clean=v=>String(v||'').replace(/\\s+/g,' ').trim();
                       const docs=[document],seenWindows=new Set();
                       function walk(w){try{for(let i=0;i<w.frames.length;i++){const f=w.frames[i];if(seenWindows.has(f))continue;seenWindows.add(f);try{if(f.document&&f.document.documentElement){docs.push(f.document);walk(f)}}catch(e){errors.push('frame:'+String(e).slice(0,100))}}}catch(e){errors.push('frames:'+String(e).slice(0,100))}}
