@@ -7,7 +7,7 @@ new='''        @JavascriptInterface public void scanAll() {
             runOnUiThread(() -> {
                 if (router == null) return;
                 final String js = """
-                    (async function(){
+                    (function(){
                       const pages=[],devices=[],keys=new Set(),errors=[];
                       const ipRx=/(?:^|[^0-9])((?:192[.]168|10|172[.](?:1[6-9]|2[0-9]|3[01]))[.][0-9]{1,3}[.][0-9]{1,3})(?:$|[^0-9])/;
                       const macRx=/([0-9a-f]{2}(?:[:-][0-9a-f]{2}){5})/i;
@@ -30,7 +30,6 @@ new='''        @JavascriptInterface public void scanAll() {
                         }catch(e){errors.push('expand:'+String(e).slice(0,100))}}
                       }
                       expand();
-                      await new Promise(r=>setTimeout(r,650));
                       const fresh=[document];seenWindows.clear();
                       (function again(w){try{for(let i=0;i<w.frames.length;i++){const f=w.frames[i];if(seenWindows.has(f))continue;seenWindows.add(f);try{if(f.document&&f.document.documentElement){fresh.push(f.document);again(f)}}catch(e){}}}catch(e){}})(window);
                       for(const d of fresh){try{
@@ -44,7 +43,7 @@ new='''        @JavascriptInterface public void scanAll() {
                       return JSON.stringify({origin:location.origin,currentUrl:location.href,currentTitle:document.title,currentPageAuthenticated:!document.querySelector('input[type=password],input[name*=pass i],input[id*=pass i]'),pages,devices,errors,scannedAt:new Date().toISOString()});
                     })()
                     """;
-                router.evaluateJavascript(js, value -> {
+                new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> router.evaluateJavascript(js, value -> {
                     if (router == null) return;
                     router.evaluateJavascript("(function(){var x=document.getElementById('hadotaScanBtn');if(x){x.disabled=false;x.dataset.busy='0';x.textContent='فحص بيانات الراوتر'}return true})()", null);
                     String raw = value == null ? "null" : value;
@@ -68,7 +67,7 @@ new='''        @JavascriptInterface public void scanAll() {
                     } catch (Exception e) {
                         android.widget.Toast.makeText(RouterActivity.this, "تعذر تحليل نتيجة الفحص. أعد المحاولة بعد ظهور صفحة الراوتر.", android.widget.Toast.LENGTH_LONG).show();
                     }
-                });
+                }), 700);
             });
         }
 
