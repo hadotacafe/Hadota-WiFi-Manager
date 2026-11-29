@@ -1,4 +1,4 @@
-name: Build Hadota WiFi Manager v1.12.1 APK
+name: Build Hadota WiFi Manager v1.12.2 APK
 on:
   workflow_dispatch:
   push:
@@ -56,6 +56,7 @@ on:
       - 'patches/v1.11.0/enable_diagnostics.py'
       - 'patches/v1.11.0/validate_build.py'
       - 'patches/v1.12.1/native_router_scan_controls.py'
+      - 'patches/v1.12.2/final_stability_security.py'
 permissions:
   contents: read
 jobs:
@@ -126,6 +127,7 @@ jobs:
           python3 patches/v1.11.0/enable_diagnostics.py
           python3 patches/v1.11.0/validate_build.py
           python3 patches/v1.12.1/native_router_scan_controls.py
+          python3 patches/v1.12.2/final_stability_security.py
           test -f source/Hadota-WiFi-Manager-Android/settings.gradle
       - name: Upload patch failure diagnostics
         if: always()
@@ -137,7 +139,7 @@ jobs:
       - name: Upload complete patched Android project
         uses: actions/upload-artifact@v4
         with:
-          name: Hadota-WiFi-Manager-v1.12.1-full-source
+          name: Hadota-WiFi-Manager-v1.12.2-full-source
           path: source/Hadota-WiFi-Manager-Android/
           if-no-files-found: error
       - name: Extract source for crash diagnosis
@@ -154,6 +156,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Hadota-WiFi-Manager-v1.12.1-debug
+          name: Hadota-WiFi-Manager-v1.12.2-debug
           path: source/Hadota-WiFi-Manager-Android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
