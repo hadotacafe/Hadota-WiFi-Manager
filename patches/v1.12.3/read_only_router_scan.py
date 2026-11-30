@@ -48,7 +48,15 @@ new='''        @JavascriptInterface public void scanAll() {
                     router.evaluateJavascript("(function(){var x=document.getElementById('hadotaScanBtn');if(x){x.disabled=false;x.dataset.busy='0';x.textContent='فحص بيانات الراوتر'}return true})()", null);
                     String raw = value == null ? "null" : value;
                     try {
-                        String payload = new org.json.JSONArray("[" + raw + "]").optString(0, "{}");
+                        Object decoded = new org.json.JSONTokener(raw).nextValue();
+                        String payload;
+                        if (decoded instanceof String) {
+                            payload = (String) decoded;
+                        } else if (decoded instanceof org.json.JSONObject) {
+                            payload = decoded.toString();
+                        } else {
+                            throw new org.json.JSONException("Unexpected WebView result: " + String.valueOf(decoded));
+                        }
                         org.json.JSONObject scan = new org.json.JSONObject(payload);
                         org.json.JSONArray found = scan.optJSONArray("devices");
                         if (found == null) found = new org.json.JSONArray();
@@ -65,7 +73,9 @@ new='''        @JavascriptInterface public void scanAll() {
                         setResult(RESULT_OK, result);
                         finish();
                     } catch (Exception e) {
-                        android.widget.Toast.makeText(RouterActivity.this, "تعذر تحليل نتيجة الفحص. أعد المحاولة بعد ظهور صفحة الراوتر.", android.widget.Toast.LENGTH_LONG).show();
+                        String detail = e.getClass().getSimpleName() + ": " + String.valueOf(e.getMessage());
+                        android.util.Log.e("HadotaRouterScan", "WebView scan result parse failed; raw=" + raw, e);
+                        android.widget.Toast.makeText(RouterActivity.this, "فشل تحليل نتيجة الفحص: " + detail, android.widget.Toast.LENGTH_LONG).show();
                     }
                 }), 700);
             });
