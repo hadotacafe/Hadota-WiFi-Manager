@@ -40,7 +40,7 @@ new='''        @JavascriptInterface public void scanAll() {
                         lines.forEach((line,i)=>{if(ipRx.test(line))add(lines.slice(Math.max(0,i-2),Math.min(lines.length,i+3)),href,title)});
                         pages.push({url:href,title,rows:rows.length,text:(d.body?.innerText||'').slice(0,3500)});
                       }catch(e){errors.push('document:'+String(e).slice(0,120))}}
-                      return JSON.stringify({origin:location.origin,currentUrl:location.href,currentTitle:document.title,currentPageAuthenticated:!document.querySelector('input[type=password],input[name*=pass i],input[id*=pass i]'),pages,devices,errors,scannedAt:new Date().toISOString()});
+                      return {origin:location.origin,currentUrl:location.href,currentTitle:document.title,currentPageAuthenticated:!document.querySelector('input[type=password],input[name*=pass i],input[id*=pass i]'),pages,devices,errors,scannedAt:new Date().toISOString()};
                     })()
                     """;
                 new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> router.evaluateJavascript(js, value -> {
@@ -48,16 +48,18 @@ new='''        @JavascriptInterface public void scanAll() {
                     router.evaluateJavascript("(function(){var x=document.getElementById('hadotaScanBtn');if(x){x.disabled=false;x.dataset.busy='0';x.textContent='فحص بيانات الراوتر'}return true})()", null);
                     String raw = value == null ? "null" : value;
                     try {
-                        Object decoded = new org.json.JSONTokener(raw).nextValue();
-                        String payload;
-                        if (decoded instanceof String) {
-                            payload = (String) decoded;
-                        } else if (decoded instanceof org.json.JSONObject) {
-                            payload = decoded.toString();
-                        } else {
-                            throw new org.json.JSONException("Unexpected WebView result: " + String.valueOf(decoded));
+                        if (raw == null || raw.trim().isEmpty() || "null".equals(raw.trim())) {
+                            throw new org.json.JSONException("WebView returned null; page script did not return a scan object");
                         }
-                        org.json.JSONObject scan = new org.json.JSONObject(payload);
+                        Object decoded = new org.json.JSONTokener(raw).nextValue();
+                        org.json.JSONObject scan;
+                        if (decoded instanceof org.json.JSONObject) {
+                            scan = (org.json.JSONObject) decoded;
+                        } else if (decoded instanceof String) {
+                            scan = new org.json.JSONObject((String) decoded);
+                        } else {
+                            throw new org.json.JSONException("Unexpected WebView result type: " + decoded.getClass().getSimpleName() + "; raw=" + raw.substring(0, Math.min(raw.length(), 180)));
+                        }
                         org.json.JSONArray found = scan.optJSONArray("devices");
                         if (found == null) found = new org.json.JSONArray();
                         org.json.JSONArray scannedPages = scan.optJSONArray("pages");
@@ -66,7 +68,7 @@ new='''        @JavascriptInterface public void scanAll() {
                             ? "تم فحص " + pageCount + " صفحة. الأجهزة المكتشفة: " + found.length()
                             : "تم فحص " + pageCount + " صفحة ولم تُكتشف أجهزة. افتح WLAN Client Status أو LAN Client Status داخل الراوتر ثم أعد الفحص.";
                         Intent result = new Intent();
-                        result.putExtra("router_report", payload);
+                        result.putExtra("router_report", scan.toString());
                         result.putExtra("router_devices", found.toString());
                         result.putExtra("router_text", scan.optString("currentTitle", "") + "\\n" + scan.optString("currentUrl", ""));
                         result.putExtra("router_scan_note", note);
