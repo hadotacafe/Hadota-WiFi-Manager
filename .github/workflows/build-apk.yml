@@ -58,6 +58,7 @@ on:
       - 'patches/v1.12.1/native_router_scan_controls.py'
       - 'patches/v1.12.2/final_stability_security.py'
       - 'patches/v1.12.3/read_only_router_scan.py'
+      - 'patches/v1.12.4/router_session_and_back_button_fix.py'
 permissions:
   contents: read
 jobs:
@@ -130,6 +131,7 @@ jobs:
           python3 patches/v1.12.1/native_router_scan_controls.py
           python3 patches/v1.12.2/final_stability_security.py
           python3 patches/v1.12.3/read_only_router_scan.py
+          python3 patches/v1.12.4/router_session_and_back_button_fix.py
           test -f source/Hadota-WiFi-Manager-Android/settings.gradle
       - name: Upload patch failure diagnostics
         if: always()
