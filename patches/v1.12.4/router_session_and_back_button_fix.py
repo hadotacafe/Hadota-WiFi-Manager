@@ -50,8 +50,8 @@ router.write_text(s, encoding="utf-8")
 
 gradle = root / "app/build.gradle"
 g = gradle.read_text(encoding="utf-8")
-g, a = re.subn(r"versionCode\\s+\\d+", "versionCode 71", g, count=1)
-g, b = re.subn(r"versionName\\s+'[^']+'", "versionName '1.12.4'", g, count=1)
+g, a = re.subn(r"versionCode\s+\d+", "versionCode 71", g, count=1)
+g, b = re.subn(r"versionName\s+'[^']+'", "versionName '1.12.4'", g, count=1)
 if a != 1 or b != 1:
     raise SystemExit("PATCH_TARGET_NOT_FOUND: app version metadata")
 gradle.write_text(g, encoding="utf-8")
