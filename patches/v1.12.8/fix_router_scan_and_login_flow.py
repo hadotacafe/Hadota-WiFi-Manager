@@ -68,8 +68,8 @@ m=m.replace('اختبار وصول وقراءة فقط؛ لم يتم تسجيل 
 main.write_text(m,encoding='utf-8')
 build=root/'app/build.gradle'
 g=build.read_text(encoding='utf-8')
-g,a=re.subn(r'versionCode\\s+\\d+','versionCode 75',g,count=1)
-g,b=re.subn(r"versionName\\s+'[^']+'","versionName '1.12.8'",g,count=1)
+g,a=re.subn(r'versionCode\s+\d+','versionCode 75',g,count=1)
+g,b=re.subn(r"versionName\s+'[^']+'","versionName '1.12.8'",g,count=1)
 if a!=1 or b!=1: raise SystemExit('version metadata update failed')
 build.write_text(g,encoding='utf-8')
 print('v1.12.8 patched: table/div client extraction, correct router scan action, HTTP 302 diagnostic wording')
